@@ -2,7 +2,7 @@
 
 # F5 BIG-IP BYOL (Bring Your Own License)
 
-A Python automation script for provisioning F5 Licenses (Bring You Own License mode).
+A Python automation script for provisioning F5 Licenses (Bring Your Own License mode).
 
 ## Tested Environment
 
