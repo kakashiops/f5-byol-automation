@@ -1,2 +1,63 @@
-# f5-byol-automation
-A python script to activate BIG-IP F5 with your own license (BYOL)
+# F5 BIG-IP BYOL (Bring Your Own License)
+
+A Python automation script for provisioning F5 Licenses (Bring You Own License mode).
+
+## Prerequisites
+
+
+- Python 3.8 or higher
+- [uv](https://astral.sh) (recommended) or `pip`
+- Install BIG-IP F5 VM and initiate it : change the root password and get the management IP address
+
+## Installation & Usage
+
+You can run this script using `uv` (recommended for automatic dependency management) or by manually installing the prerequisites into a virtual environment.
+
+### Option 1: Using `uv` (Recommended)
+
+`uv` will automatically resolve and install `paramiko` and `cryptography` in an isolated environment without manual setup.
+
+1. **Run the script directly:**
+   ```bash
+   git clone https://github.com/kakashiops/f5-byol-automation
+   cd f5-byol-automation
+   uv run python f5_byol_automation.py
+   ```
+
+---
+
+### Option 2: Manual Installation (`pip`)
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/kakashiops/f5-byol-automation
+   cd f5-byol-automation
+   ```
+
+2. **Create and activate a virtual environment:**
+   ```bash
+   python -m venv .venv
+   
+   # On Linux/macOS:
+   source .venv/bin/activate
+   
+   # On Windows:
+   .venv\Scripts\activate
+   ```
+
+3. **Install the required packages:**
+   ```bash
+   pip install paramiko cryptography
+   ```
+   *(Or just run `pip install -r requirements.txt`)*
+
+4. **Run the script:**
+   ```bash
+   python f5_byol_automation.py
+   ```
+
+## Configuration
+
+```bash
+python3 f5_byol_automation.py <server_ip> <root_password>
+```
