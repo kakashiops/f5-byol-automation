@@ -1,0 +1,10 @@
+[project]
+name = "f5-byol-automation"
+version = "0.1.0"
+description = "A Python automation script for provisioning F5 Licenses (Bring You Own License mode)."
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "paramiko",
+    "cryptography",
+]
