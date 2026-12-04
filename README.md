@@ -1,13 +1,21 @@
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 # F5 BIG-IP BYOL (Bring Your Own License)
 
 A Python automation script for provisioning F5 Licenses (Bring You Own License mode).
 
-## Prerequisites
+## Tested Environment
 
+Tested with the following F5 BIG-IP version:
+
+- BIG-IP `21.1.0.4-0.19.3`
+
+## Prerequisites
 
 - Python 3.8 or higher
 - [uv](https://astral.sh) (recommended) or `pip`
 - Install BIG-IP F5 VM and initiate it : change the root password and get the management IP address
+
 
 ## Installation & Usage
 
