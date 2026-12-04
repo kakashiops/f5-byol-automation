@@ -21,7 +21,7 @@ You can run this script using `uv` (recommended for automatic dependency managem
    ```bash
    git clone https://github.com/kakashiops/f5-byol-automation
    cd f5-byol-automation
-   uv run python f5_byol_automation.py
+   uv run python f5_byol_automation.py <server_ip> <root_password>
    ```
 
 ---
