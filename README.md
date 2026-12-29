@@ -64,11 +64,9 @@ You can run this script using `uv` (recommended for automatic dependency managem
    python f5_byol_automation.py
    ```
 
-## Enable and Disable your desired features
+## Generate public and private key similar to the F5
 
-The example-lic.txt contains a clean and tested BIG-IP F5 for LTM (didn't care to test GTM but should work).
-For some reason the original maxxed BYOL licenses (now moved to all-example-lic-broken.txt) seem to have licenses that are conflicting and put the TMM process into blocking the VIPs with the RST error : "VIP disabled (administrative)".
-But waiting for you for the **ultimate** pull request to build the Most Valuable BYOL License without any issues.
+The public key shipped with BIG-IP has bytes 81 82 equal to bytes 83 84. I was lazy to write a proper patch to the jar files and asked AI to write a `weird.py` that generates a public and private with exactly the same characteric. Or use the pregenerated public and private keys of the repo.
 
 ## Configuration
 
