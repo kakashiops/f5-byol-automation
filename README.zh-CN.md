@@ -61,11 +61,9 @@
    python f5_byol_automation.py
    ```
 
-## 启用或禁用所需功能
+## 生成与 F5 系统特征相似的公钥和私钥
 
-`example-lic.txt` 文件中包含一份经过测试、可正常使用的 BIG-IP F5 LTM 许可证（未测试 GTM，但理论上也应适用）。
-此前使用的那些“功能全开”型 BYOL 许可证（现已移至 `all-example-lic-broken.txt`）似乎存在冲突，导致 TMM 进程拦截了 VIP，并抛出 `RST` 错误："VIP disabled (administrative)"（VIP 已被禁用（管理操作））。
-期待你提交一份“终极”Pull Request，构建出一份既功能全面又不会引发任何问题的 BYOL 许可证。
+BIG-IP 自带的公钥中，第 81、82 字节与第 83、84 字节完全相同。我懒得去编写专门的补丁来修改 jar 文件，于是让 AI 写了一个名为 `weird.py` 的脚本，用来生成具有完全相同特征的公钥和私钥。或者，你也可以直接使用仓库中预先生成好的公钥和私钥。
 
 ## 配置
 
