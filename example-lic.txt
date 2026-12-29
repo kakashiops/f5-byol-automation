@@ -114,12 +114,11 @@ Exclusive_Platform : Z100K
 Exclusive_Platform : Z100x
 asm_apps : unlimited
 anti_bot_mobile_sdk : enabled
-subscr_threat_campaigns : enabled
 subscr_trusted_url : enabled
 subscr_trusted_ip : enabled
-subscr_threat_campaigns : enabled
+subscr_threat_campaigns : 1609459200
 subscr_credential_stuffing : enabled
-subscr_bot_signatures : enabled
+subscr_bot_signatures : 1609459200
 #
 #WARNING: Do not enable unless you know what you are doing.
 #Enabling cortex puts TMM into managed/restricted data-plane mode and blocks standalone LTM VIP traffic (RST: VIP disabled (administrative)).
@@ -179,6 +178,9 @@ mod_am : enabled
 mod_acm : enabled
 mod_afm : enabled
 afm_scrubber : enabled
+afm_dos : enabled
+asm_dos : enabled
+afm_l4_bdos : enabled
 afm_dns_dos : enabled
 afm_dns_bdos : enabled
 
