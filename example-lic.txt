@@ -24,6 +24,7 @@ Vendor : F5 Networks, Inc.
 #
 active module : APM, Base, VE GBB (10000 CCU)|YIQTIWK-HDCWWGV|Anti-Virus Checks|Base Endpoint Security Checks|Firewall Checks|Network Access|Secure Virtual Keyboard|APM, Web Application|Machine Certificate Checks|Protected Workspace|Remote Desktop|App Tunnel|Secure Web Gateway, VE-HP, 10000 Sessions, 3Yr|SSL Orchestrator, VE|Subscriber Discovery, VE|URL Filtering, VE|Advanced Firewall Manager, VE|Policy Enforcement Manager, VE|Link Controller|PEM Core, VE|PEM, ADD-VE, 10G|IPS, 3Yr, VE-10G|IP Intelligence, 3Yr, VE-10G|DataSafe, VE-10G|Concurrent Users and Access Sessions, VE
 active module : Best Bundle, VE-10G|DMPYDJW-NWYPYZF|DNS and GTM, VE|Rate Shaping|DNSSEC|GTM Licensed Objects, Unlimited|DNS Licensed Objects, Unlimited|DNS Rate Fallback, Unlimited|GTM Rate Fallback, Unlimited|GTM Rate, Unlimited|DNS Rate Limit, Unlimited|Routing Bundle, VE|ASM, VE|DNS-GTM, Base, 10Gbps|SSL, VE|Max Compression, VE|AFM, VE|Exclusive Version, v12.1.X - 30.X|VE, Carrier Grade NAT (AFM ONLY)|PSM, VE|Advanced Protocols, VE|ASM to AWF Upgrade, VE-10G|BIG-IP VE, Multicast Routing|BIG-IP VE, Privileged User Access, 1000 Endpoints|Anti-Bot Mobile, VE-10G|CGN, ADD-VE, High Performance|External Interface and Network HSM, VE|URL Filtering, VE-HP, 10000 Sessions, 3Yr|FIPS 140-2 Level 1, BIG-IP VE-10G to 10G|SSL Orchestrator, VE High Performance|VE SSL Compression Offload, High|VPN Users
+active module : EDR Sensor, EDR Enablement SKU|ABC123XYZ789|20210306|20991231|Perpetual
 #
 # Accumulated Tokens for Module
 # SSL, VE perf_SSL_Mbps 10000 key YIQTIWK-HDCWWGV
@@ -88,6 +89,8 @@ mod_waf : enabled
 mod_ltm : enabled
 mod_ilx : enabled
 mod_datasafe : enabled
+ltm_proxy_content : enabled
+ltm_conn_one_connect_pool : enabled
 ltm_persist_cookie : enabled
 ltm_persist : enabled
 ltm_network_virtualization : enabled
@@ -110,6 +113,13 @@ Exclusive_Platform : Z100H
 Exclusive_Platform : Z100K
 Exclusive_Platform : Z100x
 asm_apps : unlimited
+anti_bot_mobile_sdk : enabled
+subscr_threat_campaigns : enabled
+subscr_trusted_url : enabled
+subscr_trusted_ip : enabled
+subscr_threat_campaigns : enabled
+subscr_credential_stuffing : enabled
+subscr_bot_signatures : enabled
 #
 #WARNING: Do not enable unless you know what you are doing.
 #Enabling cortex puts TMM into managed/restricted data-plane mode and blocks standalone LTM VIP traffic (RST: VIP disabled (administrative)).
@@ -197,9 +207,6 @@ cgnat : enabled
 # License Tokens for Module ASM, VE key AAAAAAA-AAAAAAA
 #
 mod_asm : enabled
-ltm_proxy_content : enabled
-ltm_ha_vlan_failsafe : enabled
-ltm_conn_one_connect_pool : enabled
 #
 # License Tokens for Module APM, Base, VE GBB (500 CCU) key AAAAAAA-AAAAAAA
 #
