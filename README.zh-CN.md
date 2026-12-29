@@ -61,6 +61,12 @@
    python f5_byol_automation.py
    ```
 
+## 启用或禁用所需功能
+
+`example-lic.txt` 文件中包含一份经过测试、可正常使用的 BIG-IP F5 LTM 许可证（未测试 GTM，但理论上也应适用）。
+此前使用的那些“功能全开”型 BYOL 许可证（现已移至 `all-example-lic-broken.txt`）似乎存在冲突，导致 TMM 进程拦截了 VIP，并抛出 `RST` 错误："VIP disabled (administrative)"（VIP 已被禁用（管理操作））。
+期待你提交一份“终极”Pull Request，构建出一份既功能全面又不会引发任何问题的 BYOL 许可证。
+
 ## 配置
 
 bash
