@@ -1,4 +1,4 @@
-[English](README.md) | [简体中文](README.zh-CN.md)
+**English** | [简体中文](README.zh-CN.md)
 
 # F5 BIG-IP BYOL (Bring Your Own License)
 
@@ -64,9 +64,16 @@ You can run this script using `uv` (recommended for automatic dependency managem
    python f5_byol_automation.py <server_ip> <root_password>
    ```
 
-## Generate public and private key similar to the F5
+## Generate BYOL keys
 
-The public key shipped with BIG-IP has bytes 81 82 equal to bytes 83 84. I was lazy to write a proper patch to the jar files and asked AI to write a `weird.py` that generates a public and private with exactly the same characteric. Or use the pregenerated public and private keys of the repo.
+The public key shipped with BIG-IP has 
+```
+byte number 83 == byte number 85
+and
+byte number 84 == byte number 86
+```
+So I asked AI to write a `weird.py` that generates a BYOL public/private key pair with exactly the same characterics.
+Or you can simply use the pregenerated public and private keys of the repo.
 
 ## Configuration
 
