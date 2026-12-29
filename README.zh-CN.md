@@ -58,7 +58,7 @@
    _（或者直接运行__`pip install -r requirements.txt`__）_
 4. **运行脚本：**bash
    ```bash
-   python f5_byol_automation.py
+   python f5_byol_automation.py <server_ip> <root_password>
    ```
 
 ## 生成与 F5 系统特征相似的公钥和私钥
