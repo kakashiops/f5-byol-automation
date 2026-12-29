@@ -29,6 +29,7 @@ import base64
 import hashlib
 import os
 import re
+import secrets
 import shutil
 import sys
 import tempfile
@@ -75,7 +76,7 @@ DEFAULT_LICENSE_OUT = "bigip.license"
 
 # Search paths on F5
 SEARCH_PATHS = ["/usr", "/bin", "/lib", "/lib64", "/sbin"]
-JAR_SEARCH_BASE = "/usr/share/java/rest"
+JAR_SEARCH_BASE = ["/usr/share/java/rest/f5.rest.adc.shared.jar", "/usr/share/java/rest64/f5.rest.adc.shared.jar"]
 
 # Modulus signature to search for (16 bytes: de1ea4f1054156466852bf9b98b561ac)
 MODULUS_SIGNATURE = bytes.fromhex("de1ea4f1054156466852bf9b98b561ac")
@@ -354,27 +355,39 @@ def find_new_modulus_files(conn: F5Connection, search_paths: List[str], new_modu
     """Find all files containing the new modulus signature. Returns [(filepath, offset), ...]."""
     return search_modulus_files(conn, search_paths, new_modulus_hex, "new")
 
-def find_jar_files(conn: F5Connection, jar_base: str) -> List[Tuple[str, str, int]]:
+def find_jar_files(conn: F5Connection, search_paths: List[str]) -> List[Tuple[str, str, int]]:
     """Find JAR files and class files containing the modulus. Returns [(jar_path, class_path, offset), ...]."""
     log_info("Searching for JAR files containing original modulus...")
+    jar_base = " ".join(search_paths)
     
     # This is a complex find command - we'll break it down
     # The original command from README:
     # find /usr/share/java/rest/ -name "*.jar" -exec sh -c 'for f; do unzip -p "$f" 2>/dev/null | grep -qPa "de1e.{1,15}a4f1" && for c in $(unzip -Z1 "$f" "*.class" 2>/dev/null); do off=$(unzip -p "$f" "$c" 2>/dev/null | grep -aobP "de1e.{1,15}a4f1" | head -n1 | cut -d: -f1); [ -n "$off" ] && printf "%s->%s:0x%x\n" "$f" "$c" "$off"; done; done' _ {} + > jar_files.txt
     
     # We'll use a simpler approach: search all JARs for the signature
+    
+    
     cmd = f"""
-    find {jar_base}  -name "*.jar" 2>/dev/null -exec sh -c '
-        for jar do
-            unzip -p "$jar" 2>/dev/null | grep -qPa "de1e.{{1,15}}a4f1" || continue
+    find {jar_base} -name "*.jar" 2>/dev/null -exec sh -c '
+    for jar do
+        unzip -Z1 "$jar" "*.class" 2>/dev/null | while IFS= read -r class; do
+            off=$(unzip -p "$jar" "$class" 2>/dev/null | python3 -c "
+import sys
 
-            unzip -Z1 "$jar" "*.class" 2>/dev/null | while IFS= read -r class; do
-                off=$(unzip -p "$jar" "$class" 2>/dev/null | grep -aobP "de1e.{{1,15}}a4f1" | head -n1 | cut -d: -f1)
-                if [ -n "$off" ]; then
-                    printf "%s->%s:0x%x\n" "$jar" "$class" "$off"
-                fi
-            done
-        done
+data = sys.stdin.buffer.read()
+start = data.find(b\\"de1e\\")
+
+if start >= 0:
+    end = data.find(b\\"a4f1\\", start + 4)
+    if end >= 0 and end - start <= 4096:
+        print(start)
+")
+
+        if [ -n "$off" ]; then
+            printf "%s->%s:0x%x\\\\n" "$jar" "$class" "$off"
+        fi
+    done
+done
     ' _ {{}} +
     """
     
@@ -479,26 +492,52 @@ def load_chunks(filepath):
 
 
 def patch_in_place(class_bytes, start_offset, old_chunks, new_chunks):
-  data = bytearray(class_bytes)
-  # Back up 3 bytes so the search includes the \\x01\\x00\\x04 header before "de1e"
-  cursor = max(0, start_offset - 3)
+    data = bytearray(class_bytes)
+    search_start = max(0, start_offset - 4)
+    patched_positions = set()
 
-  for i, (old_c, new_c) in enumerate(zip(old_chunks, new_chunks)):
-    target = b"\\x01\\x00\\x04" + old_c.encode("ascii")
-    replacement = b"\\x01\\x00\\x04" + new_c.encode("ascii")
+    for i, (old_c, new_c) in enumerate(zip(old_chunks, new_chunks)):
+        old_bytes = old_c.encode("ascii")
+        new_bytes = new_c.encode("ascii")
 
-    idx = data.find(target, cursor)
-    if idx == -1:
-      print(
-          f"  [!] Warning: Chunk {{i}} ('{{old_c}}') not found after"
-          f" {{hex(cursor)}} (likely deduplicated earlier)."
-      )
-      continue
+        target = bytes([1]) + len(old_bytes).to_bytes(2, "big") + old_bytes
+        replacement = bytes([1]) + len(new_bytes).to_bytes(2, "big") + new_bytes
 
-    data[idx : idx + 7] = replacement
-    cursor = idx + 7
+        if len(target) != len(replacement):
+            print(f"[!] Chunk {i}: length mismatch. Skipping.")
+            continue
 
-  return bytes(data)
+        positions = []
+        pos = search_start
+
+        while True:
+            idx = data.find(target, pos)
+
+            if idx == -1:
+                break
+
+            if idx not in patched_positions:
+                positions.append(idx)
+
+            pos = idx + 1
+
+        if not positions:
+            print(f"[!] Chunk {i}: not found.")
+            continue
+
+        if len(positions) > 1:
+            print(f"[!] Chunk {i}: {len(positions)} occurrences found. Skipping.")
+            continue
+
+        idx = positions[0]
+
+        data[idx:idx + len(target)] = replacement
+        patched_positions.add(idx)
+
+        print(f"[+] Chunk {i}: patched at 0x{idx:X}")
+
+    return bytes(data)
+
 
 
 # --- Execution ---
@@ -731,10 +770,34 @@ def calculate_signature(
         # 2. Compute MD5 bytes
         input_array = "".join(blob_text_buffer).encode("utf-8")
         md5_bytes = hashlib.md5(input_array).digest()
+        print(md5_bytes.hex())
 
         # 3. Encrypt MD5 bytes with the private key
         private_key = load_private_key(str(private_key_path))
-        encrypted_bytes = rsa_private_encrypt_pkcs1_v15(md5_bytes, private_key)
+        numbers = private_key.private_numbers()
+        n = numbers.public_numbers.n
+        d = numbers.d
+        key_size = (n.bit_length() + 7) // 8
+        # 5. Construct PKCS#1 v1.5 type 2 encoded block
+        padding_length = key_size - len(md5_bytes) - 3
+        if padding_length < 8:
+            raise ValueError("RSA key too small")
+
+        encoded_message = (
+            b"\x00\x01"
+            + (b"\xff" * padding_length)
+            + b"\x00"
+            + md5_bytes
+        )
+        # 6. Apply RSA private-key operation
+        m = int.from_bytes(encoded_message, "big")
+
+        signature_value = pow(m, d, n)
+        encrypted_bytes = signature_value.to_bytes(
+            key_size,
+            "big"
+        )
+        # 7. HEX output
         hex_output = encrypted_bytes.hex()
 
         # 4. Write the exact original file content + the encrypted hex line at the bottom
