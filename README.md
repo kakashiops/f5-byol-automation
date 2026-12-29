@@ -61,7 +61,7 @@ You can run this script using `uv` (recommended for automatic dependency managem
 
 4. **Run the script:**
    ```bash
-   python f5_byol_automation.py
+   python f5_byol_automation.py <server_ip> <root_password>
    ```
 
 ## Generate public and private key similar to the F5
